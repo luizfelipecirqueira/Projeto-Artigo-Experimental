@@ -1,0 +1,24 @@
+{
+  "frontend": "monolith-vue",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 1501.5,
+        "loadComplete": 1725.800000011921,
+        "domInteractive": 72.5,
+        "ttfb": 38.10000002384186
+      },
+      "resources": {
+        "count": 50,
+        "totalSize": 322469
+      },
+      "timestamp": 1767913327797
+    },
+    "webVitals": {
+      "ttfb": 47.80000001192093
+    },
+    "url": "http://localhost:5000",
+    "test": "homepage-load"
+  },
+  "timestamp": 1767913332947
+}

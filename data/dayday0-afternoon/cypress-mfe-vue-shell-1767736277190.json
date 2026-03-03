@@ -1,0 +1,30 @@
+{
+  "frontend": "mfe-vue-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 687.2000000178814,
+        "loadComplete": 866.8000000119209,
+        "domInteractive": 42.099999994039536,
+        "ttfb": 10.099999994039536
+      },
+      "resources": {
+        "count": 61,
+        "totalSize": 6900
+      },
+      "timestamp": 1767736271833
+    },
+    "webVitals": {
+      "ttfb": 19.799999982118607
+    },
+    "url": "http://localhost:3000/login",
+    "test": "mfe-login-valid-success",
+    "architecture": "microfrontend",
+    "apiCall": {
+      "method": "POST",
+      "statusCode": 200,
+      "expectedStatus": 200
+    }
+  },
+  "timestamp": 1767736276853
+}

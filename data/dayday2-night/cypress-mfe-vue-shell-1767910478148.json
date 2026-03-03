@@ -1,0 +1,24 @@
+{
+  "frontend": "mfe-vue-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 1808.800000011921,
+        "loadComplete": 3018.699999988079,
+        "domInteractive": 71.19999998807907,
+        "ttfb": 35.19999998807907
+      },
+      "resources": {
+        "count": 60,
+        "totalSize": 608434
+      },
+      "timestamp": 1767910472767
+    },
+    "webVitals": {
+      "ttfb": 44.19999998807907
+    },
+    "url": "http://localhost:3000",
+    "test": "shell-load"
+  },
+  "timestamp": 1767910477791
+}

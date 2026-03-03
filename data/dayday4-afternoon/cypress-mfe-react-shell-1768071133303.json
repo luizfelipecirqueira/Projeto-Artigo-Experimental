@@ -1,0 +1,31 @@
+{
+  "frontend": "mfe-react-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 1692.9000000357628,
+        "loadComplete": 1711,
+        "domInteractive": 419.19999998807907,
+        "ttfb": 15.699999988079071
+      },
+      "resources": {
+        "count": 50,
+        "totalSize": 6300
+      },
+      "timestamp": 1768071127946
+    },
+    "webVitals": {
+      "ttfb": 372.39999997615814
+    },
+    "framework": "react",
+    "architecture": "microfrontend",
+    "test": "mfe-login-valid-success",
+    "url": "http://localhost:4000/login",
+    "apiCall": {
+      "method": "POST",
+      "statusCode": 200,
+      "expectedStatus": 200
+    }
+  },
+  "timestamp": 1768071132972
+}

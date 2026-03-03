@@ -1,0 +1,29 @@
+{
+  "frontend": "mfe-react-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 1376.9000000357628,
+        "loadComplete": 1392.4000000357628,
+        "domInteractive": 77.19999998807907,
+        "ttfb": 11.899999976158142
+      },
+      "resources": {
+        "count": 49,
+        "totalSize": 6300
+      },
+      "timestamp": 1767890705330
+    },
+    "webVitals": {
+      "ttfb": 41.5
+    },
+    "framework": "react",
+    "architecture": "microfrontend",
+    "test": "mfe-lazy-loading",
+    "mfeLoadTimes": {
+      "accounts": 1,
+      "transactions": 1
+    }
+  },
+  "timestamp": 1767890710349
+}

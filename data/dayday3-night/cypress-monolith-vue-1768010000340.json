@@ -1,0 +1,28 @@
+{
+  "frontend": "monolith-vue",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 1053.0999999642372,
+        "loadComplete": 1353.699999988079,
+        "domInteractive": 441.2999999523163,
+        "ttfb": 14.399999976158142
+      },
+      "resources": {
+        "count": 52,
+        "totalSize": 5700
+      },
+      "timestamp": 1768009999969
+    },
+    "eventCommunication": {
+      "latencies": [],
+      "avgLatency": 0,
+      "eventsReceived": 0,
+      "totalEvents": 3
+    },
+    "test": "monolith-event-communication-baseline",
+    "architecture": "monolith",
+    "description": "Internal event propagation in monolithic app (baseline)"
+  },
+  "timestamp": 1768009999974
+}

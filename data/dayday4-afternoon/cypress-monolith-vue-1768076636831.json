@@ -1,0 +1,24 @@
+{
+  "frontend": "monolith-vue",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 688.3000000119209,
+        "loadComplete": 698.0999999642372,
+        "domInteractive": 59.69999998807907,
+        "ttfb": 10.100000023841858
+      },
+      "resources": {
+        "count": 43,
+        "totalSize": 3900
+      },
+      "timestamp": 1768076636488
+    },
+    "navigation": {
+      "totalTime": 1,
+      "pages": 3
+    },
+    "test": "multi-page-navigation"
+  },
+  "timestamp": 1768076636499
+}

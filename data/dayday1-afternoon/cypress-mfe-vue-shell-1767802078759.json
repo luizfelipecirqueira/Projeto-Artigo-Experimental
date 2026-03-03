@@ -1,0 +1,27 @@
+{
+  "frontend": "mfe-vue-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 787.6999999880791,
+        "loadComplete": 1149.699999988079,
+        "domInteractive": 379.2999999821186,
+        "ttfb": 19.399999976158142
+      },
+      "resources": {
+        "count": 64,
+        "totalSize": 7800
+      },
+      "timestamp": 1767802078679
+    },
+    "eventCommunication": {
+      "latencies": [],
+      "avgLatency": 0,
+      "eventsReceived": 0,
+      "totalEvents": 3
+    },
+    "test": "mfe-event-communication-latency",
+    "architecture": "microfrontend"
+  },
+  "timestamp": 1767802078689
+}

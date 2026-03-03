@@ -1,0 +1,5 @@
+﻿"Implementation","Stack","Architecture","SampleCount","DCL_Median","DCL_IQR","DCL_Mean","DCL_StdDev","TTFB_Median","TTFB_IQR","Load_Median","Load_IQR","Resources_Median","BundleSize_KB","FCP_Median","FCP_IQR","LCP_Median","LCP_IQR","LCP_CV","TTI_Median","TTI_IQR","TBT_Median","TBT_IQR","CLS_Median","CLS_IQR"
+"Angular Microfrontend","Angular","Microfrontend","616","2285,40","1107,95","2529,86","1258,48","40,70","35,80","2335,00","1135,10","6","987,65",,,,,,,,,,,
+"React Microfrontend","React","Microfrontend","1786","1327,90","1433,80","1847,48","1335,91","15,95","30,10","1344,70","1436,20","49","6,15",,,,,,,,,,,
+"Vue Microfrontend","Vue","Microfrontend","1876","1308,45","1404,70","1830,51","1331,66","16","28,95","1779,15","1945,25","61","6,74",,,,,,,,,,,
+"Vue Monolith","Vue","Monolith","2013","928,30","1145,65","1353,16","1142,35","13,5","25,65","1071,10","1152,65","52","5,57",,,,,,,,,,,

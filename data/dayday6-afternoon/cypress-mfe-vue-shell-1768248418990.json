@@ -1,0 +1,25 @@
+{
+  "frontend": "mfe-vue-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 551.2000000476837,
+        "loadComplete": 826.2999999523163,
+        "domInteractive": 90.5,
+        "ttfb": 12.700000047683716
+      },
+      "resources": {
+        "count": 60,
+        "totalSize": 6900
+      },
+      "timestamp": 1768248418635
+    },
+    "mfeLoadTimes": {
+      "accounts": 0,
+      "transactions": 2
+    },
+    "test": "mfe-lazy-loading",
+    "architecture": "microfrontend"
+  },
+  "timestamp": 1768248418643
+}

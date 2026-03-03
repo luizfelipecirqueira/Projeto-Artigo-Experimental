@@ -1,0 +1,6 @@
+Métrica,Comparação,n1,n2,Mediana_1,IQR_1,Mediana_2,IQR_2,Delta_%,U,Z,p_value,p_fmt,stars,r,r_interp,Significativo,p_bonferroni,p_bonf_fmt,sig_bonf
+DOMContentLoaded,Vue MFE vs Vue Monolith,1876,2013,1308.45,1403.75,928.3,1142.8,40.95,2514180.5,17.8913,1.3782947656637697e-71,1.38e-71,***,0.2869,pequeno,Sim,6.891473828318848e-71,6.89e-71,***
+LoadComplete,Vue MFE vs Vue Monolith,1876,2013,1779.15,1944.725,1071.1,1149.8,66.1,2809263.5,26.3251,9.903329500913445e-153,9.90e-153,***,0.4221,médio,Sim,4.9516647504567225e-152,4.95e-152,***
+TTFB,Vue MFE vs Vue Monolith,1876,2013,16.0,28.925,13.5,25.6,18.52,2057045.5,4.8259,1.3933487955209493e-06,1.39e-06,***,0.0774,negligível,Sim,6.966743977604746e-06,6.97e-06,***
+ResourceCount,Vue MFE vs Vue Monolith,1876,2013,61.0,4.0,52.0,3.0,17.31,3767495.5,53.7123,0.0,0.00e+00,***,0.8613,grande,Sim,0.0,0.00e+00,***
+TotalSize_KB,Vue MFE vs Vue Monolith,1876,2013,6.738,0.879,5.566,15.48,21.05,2717747.5,23.7095,2.087362521916616e-127,2.09e-127,***,0.3802,médio,Sim,1.0436812609583079e-126,1.04e-126,***

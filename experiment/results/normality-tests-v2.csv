@@ -1,0 +1,21 @@
+Implementação,Métrica,N,W,p_value,Normal
+Angular Microfrontend,DOMContentLoaded,616,0.78001,5.78e-28,Não
+Angular Microfrontend,LoadComplete,616,0.78943,1.84e-27,Não
+Angular Microfrontend,TTFB,616,0.16726,1.25e-45,Não
+Angular Microfrontend,ResourceCount,616,0.63653,4.24e-34,Não
+Angular Microfrontend,TotalSize_KB,616,0.03853,8.33e-48,Não
+React Microfrontend,DOMContentLoaded,1786,0.78417,1.56e-43,Não
+React Microfrontend,LoadComplete,1786,0.78458,1.66e-43,Não
+React Microfrontend,TTFB,1786,0.30148,2.36e-63,Não
+React Microfrontend,ResourceCount,1786,0.34811,4.42e-62,Não
+React Microfrontend,TotalSize_KB,1786,0.47207,2.79e-58,Não
+Vue Microfrontend,DOMContentLoaded,1876,0.77141,2.90e-45,Não
+Vue Microfrontend,LoadComplete,1876,0.82125,1.63e-41,Não
+Vue Microfrontend,TTFB,1876,0.27119,3.31e-65,Não
+Vue Microfrontend,ResourceCount,1876,0.61506,9.15e-54,Não
+Vue Microfrontend,TotalSize_KB,1876,0.45117,5.54e-60,Não
+Vue Monolith,DOMContentLoaded,2013,0.71613,5.36e-50,Não
+Vue Monolith,LoadComplete,2013,0.73052,3.82e-49,Não
+Vue Monolith,TTFB,2013,0.31232,1.19e-65,Não
+Vue Monolith,ResourceCount,2013,0.85447,1.25e-39,Não
+Vue Monolith,TotalSize_KB,2013,0.49179,4.72e-60,Não

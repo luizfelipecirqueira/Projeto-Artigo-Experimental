@@ -1,0 +1,25 @@
+{
+  "frontend": "mfe-vue-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 3853.399999976158,
+        "loadComplete": 4729.800000071526,
+        "domInteractive": 891.5,
+        "ttfb": 19
+      },
+      "resources": {
+        "count": 64,
+        "totalSize": 7800
+      },
+      "timestamp": 1768259301542
+    },
+    "webVitals": {
+      "ttfb": 834.6000000238419
+    },
+    "url": "http://localhost:3000/accounts",
+    "test": "mfe-no-accounts",
+    "architecture": "microfrontend"
+  },
+  "timestamp": 1768259306572
+}

@@ -1,0 +1,24 @@
+{
+  "frontend": "monolith-vue",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 764.9000000059605,
+        "loadComplete": 895,
+        "domInteractive": 386.19999998807907,
+        "ttfb": 14.900000005960464
+      },
+      "resources": {
+        "count": 52,
+        "totalSize": 5700
+      },
+      "timestamp": 1767794352777
+    },
+    "webVitals": {
+      "ttfb": 347.5
+    },
+    "url": "http://localhost:5000/accounts",
+    "test": "no-accounts-to-test-transaction"
+  },
+  "timestamp": 1767794357808
+}

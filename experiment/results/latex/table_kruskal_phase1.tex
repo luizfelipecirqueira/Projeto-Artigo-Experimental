@@ -1,0 +1,25 @@
+% =================================================================
+% Tabela: Kruskal-Wallis entre stacks de Microfrontend (Fase 1)
+% Gerada automaticamente por generate_stats_complete.py
+% =================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{Teste de Kruskal-Wallis: Comparação entre Stacks de Microfrontend (Angular, React, Vue)}
+  \label{tab:kruskal-phase1}
+  \begin{tabular}{@{}lrcc@{}}
+    \toprule
+    \textbf{Métrica} & \textbf{$H$} & \textbf{$p$-value} & \textbf{Sig.} \\
+    \midrule
+    DOMContentLoaded (ms) & 325.997 & $1.62e-71$ & *** \\
+    Load Complete (ms) & 384.014 & $4.10e-84$ & *** \\
+    TTFB (ms) & 177.429 & $2.96e-39$ & *** \\
+    Nº Requisições & 3656.864 & $0.00e+00$ & *** \\
+    Bundle Size (KB) & 2746.775 & $0.00e+00$ & *** \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item $H$ = estatística de Kruskal-Wallis; *** $p < 0{,}001$; ** $p < 0{,}01$; * $p < 0{,}05$; n.s.\ = não significativo.
+    \item Comparação entre três stacks de microfrontend (Angular, React e Vue.js).
+  \end{tablenotes}
+\end{table}

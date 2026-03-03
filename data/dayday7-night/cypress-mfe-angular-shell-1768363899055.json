@@ -1,0 +1,29 @@
+{
+  "frontend": "mfe-angular-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 1389.300000000745,
+        "loadComplete": 1401.300000000745,
+        "domInteractive": 386.70000000298023,
+        "ttfb": 12.100000001490116
+      },
+      "resources": {
+        "count": 7,
+        "totalSize": 1011350
+      },
+      "timestamp": 1768363893673
+    },
+    "webVitals": {
+      "ttfb": 348.6000000014901
+    },
+    "framework": "angular",
+    "architecture": "microfrontend",
+    "test": "mfe-lazy-loading",
+    "mfeLoadTimes": {
+      "accounts": 1,
+      "transactions": 1
+    }
+  },
+  "timestamp": 1768363898741
+}

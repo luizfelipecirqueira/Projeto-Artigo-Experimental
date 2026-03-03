@@ -1,0 +1,6 @@
+Métrica,H,p_value,p_fmt,stars,Significativo
+DOMContentLoaded,325.9974,1.6238789149430915e-71,1.62e-71,***,Sim
+LoadComplete,384.0144,4.0957165368077474e-84,4.10e-84,***,Sim
+TTFB,177.4285,2.9641575827190733e-39,2.96e-39,***,Sim
+ResourceCount,3656.8639,0.0,0.00e+00,***,Sim
+TotalSize_KB,2746.7754,0.0,0.00e+00,***,Sim

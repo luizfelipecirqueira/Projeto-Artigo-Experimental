@@ -1,0 +1,29 @@
+{
+  "frontend": "monolith-vue",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 4458.299999982119,
+        "loadComplete": 4468.299999982119,
+        "domInteractive": 777.4000000059605,
+        "ttfb": 743.6999999880791
+      },
+      "resources": {
+        "count": 59,
+        "totalSize": 20952
+      },
+      "timestamp": 1767805207809
+    },
+    "webVitals": {
+      "ttfb": 756.0999999940395
+    },
+    "url": "http://localhost:5000/login",
+    "test": "login-valid-success",
+    "apiCall": {
+      "method": "POST",
+      "statusCode": 200,
+      "expectedStatus": 200
+    }
+  },
+  "timestamp": 1767805212860
+}

@@ -1,0 +1,26 @@
+{
+  "frontend": "mfe-react-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 3673.199999988079,
+        "loadComplete": 3690.199999988079,
+        "domInteractive": 182.89999997615814,
+        "ttfb": 129.39999997615814
+      },
+      "resources": {
+        "count": 47,
+        "totalSize": 517134
+      },
+      "timestamp": 1767782733016
+    },
+    "webVitals": {
+      "ttfb": 145.89999997615814
+    },
+    "framework": "react",
+    "architecture": "microfrontend",
+    "test": "shell-load",
+    "url": "http://localhost:4000"
+  },
+  "timestamp": 1767782738059
+}

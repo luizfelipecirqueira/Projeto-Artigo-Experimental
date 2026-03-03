@@ -1,0 +1,26 @@
+% =================================================================
+% Tabela: Mann-Whitney U — Fase 2 (Vue MFE vs Vue Monolith)
+% Gerada automaticamente por generate_stats_complete.py
+% =================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{Teste de Mann-Whitney~U: Vue Microfrontend vs Vue Monolith --- p-values Exatos e Effect Sizes}
+  \label{tab:mannwhitney-phase2}
+  \begin{tabular}{@{}lrrrrrrccc@{}}
+    \toprule
+    \textbf{Métrica} & \textbf{Med\textsubscript{MFE}} & \textbf{IQR\textsubscript{MFE}} & \textbf{Med\textsubscript{Mono}} & \textbf{IQR\textsubscript{Mono}} & \textbf{$\Delta$ (\%)} & \textbf{$U$} & \textbf{$p$} & \textbf{$p_{\text{Bonf}}$} & \textbf{$r$} \\
+    \midrule
+    DOMContentLoaded (ms) & 1308.5 & 1403.8 & 928.3 & 1142.8 & +41.0 & 2514180 & $1.38e-71$\textsuperscript{***} & $6.89e-71$ & 0.287 \\
+    Load Complete (ms) & 1779.2 & 1944.7 & 1071.1 & 1149.8 & +66.1 & 2809264 & $9.90e-153$\textsuperscript{***} & $4.95e-152$ & 0.422 \\
+    TTFB (ms) & 16.0 & 28.9 & 13.5 & 25.6 & +18.5 & 2057046 & $1.39e-06$\textsuperscript{***} & $6.97e-06$ & 0.077 \\
+    Nº Requisições & 61.0 & 4.0 & 52.0 & 3.0 & +17.3 & 3767496 & $0.00e+00$\textsuperscript{***} & $0.00e+00$ & 0.861 \\
+    Bundle Size (KB) & 6.7 & 0.9 & 5.6 & 15.5 & +21.1 & 2717748 & $2.09e-127$\textsuperscript{***} & $1.04e-126$ & 0.380 \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item Med = mediana; IQR = intervalo interquartil (Q3~$-$~Q1). $\Delta$ = diferença relativa (MFE~$-$~Monolith).
+    \item $r = |Z|/\sqrt{n_1 + n_2}$; $p_{\text{Bonf}}$ = correção de Bonferroni (5 métricas).
+    \item *** $p < 0{,}001$; ** $p < 0{,}01$; * $p < 0{,}05$; n.s.\ = não significativo.
+  \end{tablenotes}
+\end{table}

@@ -1,0 +1,320 @@
+% =========================================================================
+% SEÇÃO: RESULTADOS
+% Experimento: Comparação de Arquiteturas Microfrontend
+% Autor: Luiz Felipe
+% Data: Janeiro 2026
+% =========================================================================
+
+\section{Resultados}
+\label{sec:resultados}
+
+Esta seção apresenta os resultados obtidos durante o experimento de comparação entre arquiteturas de microfrontends e monólito, conduzido ao longo de sete dias consecutivos de coleta automatizada. Os dados foram processados utilizando testes estatísticos não-paramétricos devido à natureza assimétrica das distribuições observadas, confirmada por testes de normalidade de Shapiro-Wilk ($p < 0{,}05$ para todas as métricas avaliadas).
+
+% -------------------------------------------------------------------------
+\subsection{Visão Geral da Coleta de Dados}
+\label{subsec:visao-geral-coleta}
+
+O experimento foi realizado no período de 07 a 13 de janeiro de 2026, totalizando 21 sessões de medição ao longo de 7 dias consecutivos. Cada sessão executou ciclos automatizados de testes end-to-end utilizando Cypress, com instrumentação customizada para captura de métricas de performance via Performance API do navegador e Web Vitals. O backend foi substituído por mocks (Mock Service Worker - MSW) para garantir consistência experimental e eliminar variabilidade extrínseca relacionada a latência de rede e estado de banco de dados.
+
+Foram avaliadas quatro implementações: três arquiteturas de microfrontends utilizando diferentes stacks tecnológicas (Angular, React e Vue.js), cada uma composta por um Application Shell e três módulos de domínio (accounts, transactions e reports); e uma arquitetura monolítica implementada em Vue.js como baseline para comparação arquitetural. A Tabela~\ref{tab:volume-dados-coletados} apresenta o volume total de amostras válidas coletadas por implementação.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Volume de Dados Coletados por Implementação}
+  \label{tab:volume-dados-coletados}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Implementação} & \textbf{Sessões} & \textbf{Amostras Válidas} & \textbf{Amostras/Sessão} \\
+    \midrule
+    Angular Microfrontend & 21 & 616 & 29,3 \\
+    React Microfrontend   & 21 & 1.786 & 85,0 \\
+    Vue Microfrontend     & 21 & 1.876 & 89,3 \\
+    Vue Monolith          & 21 & 2.013 & 95,9 \\
+    \midrule
+    \textbf{Total}        & \textbf{84} & \textbf{6.291} & \textbf{74,9} \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item Nota: A diferença no volume de amostras entre implementações reflete variações no tempo de execução dos testes e na estabilidade de cada stack.
+  \end{tablenotes}
+\end{table}
+
+A discrepância no número de amostras entre implementações é atribuída principalmente ao tempo de bootstrapping e execução dos testes: Angular apresentou ciclos significativamente mais longos devido à complexidade de inicialização do framework (injeção de dependências, Zone.js, compilação JIT), resultando em menor taxa de coleta por unidade de tempo. Vue e React, por possuírem tempos de inicialização menores, permitiram maior volume de ciclos completos durante as janelas de coleta.
+
+% -------------------------------------------------------------------------
+\subsection{Fase 1: Comparação entre Stacks de Microfrontends}
+\label{subsec:fase1-comparacao-stacks}
+
+A Fase 1 do experimento teve como objetivo identificar diferenças de desempenho, eficiência de rede e uso de recursos computacionais entre as três stacks de microfrontends avaliadas: Angular, React e Vue.js. Todas as implementações seguiram os mesmos padrões arquiteturais (Module Federation para composição, Application Shell para orquestração, comunicação via eventos customizados) e consumiram os mesmos mocks de serviços, isolando a variável de interesse: a escolha tecnológica do framework.
+
+% .........................................................................
+\subsubsection{Métricas de Performance de Renderização}
+\label{subsubsec:metricas-performance-renderizacao}
+
+As métricas de Navigation Timing API foram utilizadas para avaliar o desempenho de carregamento e interatividade inicial das aplicações. A Tabela~\ref{tab:metricas-navigation-timing} apresenta as estatísticas descritivas das principais métricas coletadas, expressas como mediana acompanhada do intervalo interquartil (Interquartile Range - IQR, representado pela notação $\pm$), que corresponde à diferença entre o terceiro e primeiro quartis (Q3 $-$ Q1), indicando a dispersão dos 50\% centrais dos dados.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Métricas de Navigation Timing por Stack de Microfrontend}
+  \label{tab:metricas-navigation-timing}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Stack} & \textbf{N} & \textbf{TTFB (ms)} & \textbf{DOM Interactive (ms)} & \textbf{DCL (ms)} & \textbf{Load Complete (ms)} \\
+    \midrule
+    \multicolumn{6}{l}{\textit{Mediana $\pm$ IQR}} \\
+    \addlinespace[2pt]
+    Vue       & 1.876 & 16,0 $\pm$ 29,0 & -- & 1.308,5 $\pm$ 1.404,7 & 1.779,2 $\pm$ 1.945,3 \\
+    React     & 1.786 & 16,0 $\pm$ 30,1 & -- & 1.327,9 $\pm$ 1.433,8 & 1.344,7 $\pm$ 1.436,2 \\
+    Angular   & 616   & 40,7 $\pm$ 35,8 & -- & 2.285,4 $\pm$ 1.108,0 & 2.335,0 $\pm$ 1.135,1 \\
+    \midrule
+    \multicolumn{6}{l}{\textit{Média $\pm$ Desvio Padrão}} \\
+    \addlinespace[2pt]
+    Vue       & 1.876 & -- & -- & 1.830,5 $\pm$ 1.331,7 & -- \\
+    React     & 1.786 & -- & -- & 1.847,5 $\pm$ 1.336,0 & -- \\
+    Angular   & 616   & -- & -- & 2.529,9 $\pm$ 1.258,5 & -- \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item TTFB = Time to First Byte (tempo até receber o primeiro byte do servidor); DCL = DOMContentLoaded (evento indicando que o DOM foi completamente carregado); N = número de amostras.
+    \item Valores representam tempo em milissegundos desde o início da navegação. Notação: mediana $\pm$ IQR.
+  \end{tablenotes}
+\end{table}
+
+\textbf{DOMContentLoaded (DCL):} Vue.js apresentou a menor mediana (1.308,5 ms), seguido de React (1.327,9 ms) e Angular (2.285,4 ms). As diferenças de Angular em relação a Vue e React são estatisticamente significativas com efeito médio ($U = 843{.}941$, $p = 4{,}02 \times 10^{-66}$, $r = 0{,}344$; e $U = 795{.}903$, $p = 1{,}33 \times 10^{-61}$, $r = 0{,}338$, respectivamente). Em contraste, a diferença de 19,4 ms entre React e Vue é estatisticamente \textit{não significativa} ($U = 1{.}686{.}639$, $p = 0{,}722$, $r = 0{,}006$ --- efeito negligível), indicando equivalência funcional entre essas duas stacks nesta métrica. A alta variabilidade observada em Vue e React (IQR > 1.400 ms) sugere sensibilidade a condições de execução relacionadas ao tamanho variável dos bundles carregados dinamicamente.
+
+\textbf{Time to First Byte (TTFB):} Angular apresentou TTFB superior (40,7 ms) em comparação a React (16,0 ms) e Vue (16,0 ms), representando um overhead de $\sim$154\%. As comparações Angular vs.\ React e Angular vs.\ Vue são estatisticamente significativas ($p < 0{,}001$), porém com efeito \textit{pequeno} ($r = 0{,}243$ e $r = 0{,}257$, respectivamente). A diferença entre React e Vue no TTFB é não significativa ($p = 0{,}176$, $r = 0{,}022$ --- efeito negligível). O TTFB elevado do Angular está diretamente associado ao tamanho do bundle inicial ($\sim$988~KB), que prolonga o tempo de transferência antes do primeiro byte processado pelo navegador, conforme discutido na Seção~\ref{subsubsec:caracteristicas-rede-bundle}.
+
+\textbf{Load Complete:} O evento de carregamento completo revelou divergência significativa entre Vue e React que não era aparente no DCL: React (1.344,7 ms) foi 24,4\% mais rápido que Vue (1.779,2 ms), diferença estatisticamente significativa com efeito pequeno ($U = 1{.}194{.}938$, $p = 5{,}48 \times 10^{-51}$, $r = 0{,}248$). Angular (2.335,0 ms) apresentou o pior desempenho, com efeito médio em relação a React ($r = 0{,}342$) e efeito pequeno em relação a Vue ($r = 0{,}152$). A superioridade de React no Load Complete, ausente no DCL, sugere que a menor granularidade de módulos (49 vs.\ 61 requisições) reduz o overhead de finalização de recursos secundários.
+
+% .........................................................................
+\subsubsection{Características de Rede e Bundle}
+\label{subsubsec:caracteristicas-rede-bundle}
+
+O tamanho dos bundles JavaScript e o número de requisições HTTP impactam diretamente o tempo de carregamento inicial e o consumo de largura de banda. A Tabela~\ref{tab:bundle-rede} apresenta as características de rede observadas.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Características de Bundle e Requisições de Rede}
+  \label{tab:bundle-rede}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Stack} & \textbf{Bundle Total (KB)} & \textbf{Requisições HTTP} & \textbf{KB/Requisição} \\
+    \midrule
+    Vue Monolith  & 5,57   & 52  & 0,107 \\
+    React MFE     & 6,15   & 49  & 0,126 \\
+    Vue MFE       & 6,74   & 61  & 0,111 \\
+    Angular MFE   & 987,65 & 6   & 164,61 \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item Valores representam medianas. KB = Kilobytes; MFE = Microfrontend.
+    \item Angular apresenta comportamento distinto devido ao carregamento síncrono de módulos pré-compilados (AOT - Ahead-of-Time compilation).
+  \end{tablenotes}
+\end{table}
+
+\textbf{Limitação de configuração --- Angular:} A discrepância no tamanho do bundle de Angular (987,65~KB vs.\ $\sim$6~KB das demais) e no padrão de requisições (6 vs.\ $\sim$50) não representa apenas uma escolha de estratégia, mas uma \textbf{diferença de configuração} com implicações metodológicas diretas. Enquanto Vue e React utilizaram Module Federation com \textit{lazy loading} granular (módulos carregados sob demanda via \texttt{import()} dinâmico), a implementação Angular empregou bundles AOT consolidados sem decomposição por rota via \texttt{loadChildren}, resultando em menor número de requisições mas payload inicial $\sim$160$\times$ maior. Os testes Mann-Whitney confirmam essa distinção como estrutural: $r = 0{,}756$ (efeito grande) para número de requisições e $r = 0{,}747$ para tamanho de bundle entre Angular e Vue/React ($p \approx 0$). Em consequência, as métricas de bundle size e contagem de requisições \textbf{não são diretamente comparáveis} entre Angular e as demais stacks. As métricas de \textbf{tempo} (DCL, Load Complete, TTFB), por refletirem a experiência real do usuário independentemente da estratégia de empacotamento, permanecem válidas para comparação arquitetural.
+
+\textbf{Vue e React:} Ambas as stacks apresentaram tamanhos de bundle similares ($\sim$6 KB), indicando eficácia comparável das estratégias de tree-shaking e code-splitting. O maior número de requisições em Vue (61 vs 49 no React) sugere granularidade superior na decomposição de módulos, o que pode facilitar cache granular mas aumenta overhead de protocolo HTTP.
+
+% .........................................................................
+\subsubsection{Análise de Variabilidade e Consistência}
+\label{subsubsec:analise-variabilidade}
+
+Para avaliar a previsibilidade e estabilidade das implementações, calculou-se o coeficiente de variação (CV = $\sigma/\mu \times 100$) da métrica DOMContentLoaded. A Tabela~\ref{tab:coeficiente-variacao} apresenta os resultados.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Coeficiente de Variação do DOMContentLoaded}
+  \label{tab:coeficiente-variacao}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Stack} & \textbf{Média (ms)} & \textbf{Desvio Padrão (ms)} & \textbf{CV (\%)} \\
+    \midrule
+    Angular MFE   & 2.529,9 & 1.258,5 & 49,8 \\
+    Vue MFE       & 1.830,5 & 1.331,7 & 72,8 \\
+    React MFE     & 1.847,5 & 1.336,0 & 72,3 \\
+    Vue Monolith  & 1.353,2 & 1.142,4 & 84,4 \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item CV = Coeficiente de Variação (menor valor indica maior consistência).
+  \end{tablenotes}
+\end{table}
+
+Angular demonstrou o menor coeficiente de variação (49,8\%), indicando comportamento mais previsível apesar do desempenho absoluto inferior. Vue e React apresentaram variabilidade similar ($\sim$72\%), enquanto o monólito Vue exibiu o maior CV (84,4\%), contrariando a expectativa de que arquiteturas monolíticas seriam mais estáveis. Esse resultado sugere que o lazy loading implementado no monólito introduz variabilidade adicional dependente de condições de cache e estado do navegador.
+
+% .........................................................................
+\subsubsection{Significância Estatística e Tamanho de Efeito (Fase 1)}
+\label{subsubsec:significancia-fase1}
+
+Para verificar a significância das diferenças observadas, aplicou-se o teste de Kruskal-Wallis para comparação simultânea entre os três grupos (Angular, React, Vue~MFE), seguido de comparações pairwise com Mann-Whitney~U com correção de Bonferroni. O tamanho de efeito foi calculado como $r = |Z|/\sqrt{n_1 + n_2}$, onde $Z$ é o z-score da aproximação normal de $U$. O teste de Kruskal-Wallis rejeitou a hipótese nula para todas as métricas de tempo ($H_{\text{DCL}} = 325{,}997$, $p = 1{,}62 \times 10^{-71}$; $H_{\text{Load}} = 384{,}014$, $p = 4{,}10 \times 10^{-84}$; $H_{\text{TTFB}} = 177{,}428$, $p = 2{,}96 \times 10^{-39}$; todos $p < 0{,}001$). A Tabela~\ref{tab:mannwhitney-fase1} detalha as comparações pairwise.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparações Pairwise Mann-Whitney~U entre Stacks de Microfrontend}
+  \label{tab:mannwhitney-fase1}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}llrrcl@{}}
+    \toprule
+    \textbf{Métrica} & \textbf{Comparação} & \textbf{$U$} & \textbf{$p$-value} & \textbf{$r$} & \textbf{Efeito} \\
+    \midrule
+    \multirow{3}{*}{DCL (ms)}
+      & Angular vs React & 795.903   & $1{,}33 \times 10^{-61}$\,*** & 0,338 & médio \\
+      & Angular vs Vue   & 843.941   & $4{,}02 \times 10^{-66}$\,*** & 0,344 & médio \\
+      & React vs Vue     & 1.686.639 & $0{,}722$\,\text{n.s.}         & 0,006 & negligível \\
+    \addlinespace[3pt]
+    \multirow{3}{*}{Load Complete (ms)}
+      & Angular vs React & 799.061   & $3{,}79 \times 10^{-63}$\,*** & 0,342 & médio \\
+      & Angular vs Vue   & 695.053   & $3{,}82 \times 10^{-14}$\,*** & 0,152 & pequeno \\
+      & React vs Vue     & 1.194.938 & $5{,}48 \times 10^{-51}$\,*** & 0,248 & pequeno \\
+    \addlinespace[3pt]
+    \multirow{3}{*}{TTFB (ms)}
+      & Angular vs React & 727.181   & $8{,}14 \times 10^{-33}$\,*** & 0,243 & pequeno \\
+      & Angular vs Vue   & 776.623   & $1{,}09 \times 10^{-37}$\,*** & 0,257 & pequeno \\
+      & React vs Vue     & 1.718.515 & $0{,}176$\,\text{n.s.}         & 0,022 & negligível \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item $r = |Z|/\sqrt{n_1 + n_2}$: $< 0{,}10$ negligível; $0{,}10$--$0{,}29$ pequeno; $0{,}30$--$0{,}49$ médio; $\geq 0{,}50$ grande \citep{Fritz2012}.
+    \item *** $p < 0{,}001$; n.s.\ = não significativo. Correção de Bonferroni aplicada (3 comparações por métrica) não altera a classificação de significância.
+  \end{tablenotes}
+\end{table}
+
+Os resultados confirmam que Angular difere significativamente de React e Vue em todas as métricas de tempo, com efeito médio no DCL e Load Complete ($r \approx 0{,}34$) e efeito pequeno no TTFB ($r \approx 0{,}25$). A comparação React vs.\ Vue no DCL e no TTFB é não significativa, reforçando a equivalência funcional dessas stacks para o usuário final. A única exceção é o Load Complete, onde React supera Vue com efeito pequeno ($r = 0{,}248$).
+
+% -------------------------------------------------------------------------
+\subsection{Fase 2: Comparação Microfrontend vs Monólito (Vue.js)}
+\label{subsec:fase2-mfe-vs-monolito}
+
+A Fase 2 isolou o impacto arquitetural da decomposição em microfrontends ao comparar duas implementações idênticas em termos de stack tecnológica (Vue.js) mas divergentes em estrutura: uma modular (MFE) e uma monolítica. A Tabela~\ref{tab:vue-mfe-vs-monolito} apresenta a comparação direta das métricas principais.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparação Direta: Vue Microfrontend vs Vue Monolith}
+  \label{tab:vue-mfe-vs-monolito}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Métrica} & \textbf{Vue MFE} & \textbf{Vue Monolith} & \textbf{$\Delta$ (ms)} & \textbf{$\Delta$ (\%)} \\
+    \midrule
+    TTFB (ms)             & 16,0 $\pm$ 29,0   & 13,5 $\pm$ 25,7   & +2,5   & +18,5 \\
+    DOMContentLoaded (ms) & 1.308,5 $\pm$ 1.404,7 & 928,3 $\pm$ 1.145,7 & +380,2 & +41,0 \\
+    Load Complete (ms)    & 1.779,2 $\pm$ 1.945,3 & 1.071,1 $\pm$ 1.152,7 & +708,1 & +66,1 \\
+    Bundle Size (KB)      & 6,74              & 5,57              & +1,17  & +21,0 \\
+    Requisições HTTP      & 61                & 52                & +9     & +17,3 \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item Valores representam mediana $\pm$ IQR (intervalo interquartil: Q3 $-$ Q1). $\Delta$ = diferença absoluta (MFE $-$ Monolith).
+    \item Valores positivos de $\Delta$ indicam performance inferior do MFE (mais lento/maior).
+  \end{tablenotes}
+\end{table}
+
+\textbf{Overhead de Composição:} A arquitetura de microfrontend introduziu overhead estatisticamente significativo em todas as métricas (Tabela~\ref{tab:mannwhitney-fase2}), embora com tamanhos de efeito distintos. O Load Complete apresentou a degradação mais relevante: $+$66,1\% ($+$708,1 ms; $r = 0{,}422$ --- \textbf{efeito médio}), sendo o indicador que melhor representa o custo arquitetural real para o usuário. O DOMContentLoaded foi $+$41,0\% mais lento ($+$380,2 ms; $r = 0{,}287$ --- efeito pequeno), indicando sobreposição considerável das distribuições apesar do percentual expressivo. O TTFB, embora significativo ($p = 1{,}39 \times 10^{-6}$), exibe efeito \textit{negligível} ($r = 0{,}077$): a diferença absoluta de 2,5 ms não possui relevância prática. Esse custo de composição é atribuído a:
+
+\begin{table}[htbp]
+  \centering
+  \caption{Significância Estatística: Vue MFE vs.\ Vue Monolith (Mann-Whitney~U)}
+  \label{tab:mannwhitney-fase2}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lrrcl@{}}
+    \toprule
+    \textbf{Métrica} & \textbf{$U$} & \textbf{$p$-value} & \textbf{$r$} & \textbf{Efeito} \\
+    \midrule
+    TTFB (ms)          & 2.057.045 & $1{,}39 \times 10^{-6}$\,***   & 0,077 & negligível \\
+    DCL (ms)           & 2.514.180 & $1{,}38 \times 10^{-71}$\,***  & 0,287 & pequeno \\
+    Load Complete (ms) & 2.809.263 & $9{,}90 \times 10^{-153}$\,*** & 0,422 & médio \\
+    Bundle Size (KB)   & 2.717.747 & $2{,}09 \times 10^{-127}$\,*** & 0,380 & médio \\
+    Requisições HTTP   & 3.767.495 & ${\approx}\,0$\,***            & 0,861 & grande \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item $r = |Z|/\sqrt{n_1 + n_2}$; $n_{\text{MFE}} = 1876$, $n_{\text{Mono}} = 2013$.
+    \item *** $p < 0{,}001$. Correção de Bonferroni (5 métricas) mantém classificação de significância em todos os casos.
+  \end{tablenotes}
+\end{table}
+
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Múltiplas requisições:} +9 requisições HTTP adicionais (17,3\%) aumentam latência agregada mesmo com multiplexing do protocolo HTTP/2 (que permite múltiplas requisições simultâneas em uma única conexão TCP);
+  \item \textbf{Overhead de orquestração:} O Application Shell adiciona camada de inicialização antes do carregamento dos módulos de domínio;
+  \item \textbf{Duplicação de dependências:} Apesar do tree-shaking, +1,17 KB (21,0\%) sugere duplicação parcial de bibliotecas compartilhadas entre módulos.
+\end{enumerate}
+
+\textbf{Variabilidade:} O monólito apresentou menor variabilidade absoluta (IQR menor em todas as métricas), indicando comportamento mais homogêneo. A maior variabilidade do MFE reflete a natureza dinâmica do carregamento modular, onde condições de cache e ordem de carregamento dos módulos introduzem não-determinismo.
+
+% -------------------------------------------------------------------------
+\subsection{Rastreabilidade: Guidelines Aplicadas vs Resultados Observados}
+\label{subsec:rastreabilidade-guidelines}
+
+A Tabela~\ref{tab:rastreabilidade-guidelines} apresenta a correspondência entre as \textit{guidelines} propostas e os resultados observados no experimento, validando qualitativamente a aplicabilidade das diretrizes.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Rastreabilidade entre Guidelines Aplicadas e Resultados Observados}
+  \label{tab:rastreabilidade-guidelines}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}p{0.18\textwidth}p{0.22\textwidth}p{0.18\textwidth}p{0.18\textwidth}p{0.18\textwidth}@{}}
+    \toprule
+    \textbf{Categoria} & \textbf{Guideline} & \textbf{Critério} & \textbf{Resultado MFE} & \textbf{Resultado Monolith} \\
+    \midrule
+    Isolamento de Escopo & Module Federation & Bundle size e independência & 6-7 KB modulares, deploy independente & 5,57 KB único \\
+    \addlinespace[2pt]
+    Composição da Interface & Application Shell com lazy loading & FCP, LCP, DCL & DCL: 1.308 ms (Vue) & DCL: 928 ms \\
+    \addlinespace[2pt]
+    Comunicação entre Módulos & Eventos customizados & Latência de propagação & Desacoplamento via eventos & Comunicação direta \\
+    \addlinespace[2pt]
+    Governança Técnica & Design System compartilhado & Consistência visual & Padrões replicados entre MFEs & Padrão único centralizado \\
+    \addlinespace[2pt]
+    Pipelines e Deploy & Build independente por módulo & Paralelização & Potencial de builds paralelos & Build sequencial único \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item FCP = First Contentful Paint; LCP = Largest Contentful Paint; DCL = DOMContentLoaded.
+    \item A coluna "Resultado MFE" representa comportamento observado nas arquiteturas de microfrontend; "Resultado Monolith" refere-se ao baseline Vue monolítico.
+  \end{tablenotes}
+\end{table}
+
+% -------------------------------------------------------------------------
+\subsection{Síntese dos Resultados}
+\label{subsec:sintese-resultados}
+
+Os principais achados quantitativos do experimento são:
+
+\begin{enumerate}
+  \item \textbf{Fase 1 --- Comparação entre Stacks:}
+  \begin{itemize}
+    \item Vue.js e React foram funcionalmente equivalentes no DCL: diferença de 19,4~ms \textbf{estatisticamente não significativa} ($p = 0{,}722$, $r = 0{,}006$ --- efeito negligível); no Load Complete, React superou Vue em 24,4\% ($p = 5{,}48 \times 10^{-51}$, $r = 0{,}248$ --- efeito pequeno);
+    \item Angular apresentou DCL 74,7\% superior a Vue ($p = 4{,}02 \times 10^{-66}$, $r = 0{,}344$ --- efeito médio); essa diferença é parcialmente atribuída a uma \textbf{limitação de configuração} (bundle AOT consolidado de $\sim$988~KB vs.\ lazy loading granular das demais), não exclusivamente ao framework;
+    \item Angular exibiu maior consistência (CV = 49,8\%) apesar do desempenho absoluto inferior.
+  \end{itemize}
+  
+  \item \textbf{Fase 2 --- MFE vs.\ Monolith:}
+  \begin{itemize}
+    \item O Load Complete apresentou o overhead mais relevante: $+$66,1\% com \textbf{efeito médio} ($r = 0{,}422$, $p = 9{,}90 \times 10^{-153}$) --- o indicador mais defensável do custo arquitetural real;
+    \item O DCL foi $+$41,0\% mais lento com efeito \textit{pequeno} ($r = 0{,}287$), indicando sobreposição considerável das distribuições apesar do percentual expressivo;
+    \item O TTFB ($+$18,5\%, $\Delta = 2{,}5$~ms) foi estatisticamente significativo mas \textbf{praticamente negligível} ($r = 0{,}077$);
+    \item O número de requisições apresentou o maior effect size ($r = 0{,}861$ --- grande), confirmando diferença estrutural de granularidade entre as arquiteturas.
+  \end{itemize}
+  
+  \item \textbf{Rastreabilidade de Guidelines:}
+  \begin{itemize}
+    \item Module Federation permitiu isolamento efetivo de escopo (bundles independentes);
+    \item Application Shell introduziu latência de composição mensurável mas viabilizou lazy loading;
+    \item Design System manteve consistência visual entre módulos sem comprometer modularidade.
+  \end{itemize}
+\end{enumerate}
+
+A análise de significância estatística desses resultados e suas implicações práticas são discutidas na Seção~\ref{sec:analise-resultados}.

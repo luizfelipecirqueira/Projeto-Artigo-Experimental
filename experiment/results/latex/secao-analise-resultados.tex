@@ -1,0 +1,311 @@
+% =========================================================================
+% SEÇÃO: ANÁLISE DOS RESULTADOS
+% Experimento: Comparação de Arquiteturas Microfrontend
+% Autor: Luiz Felipe
+% Data: Janeiro 2026
+% =========================================================================
+
+\section{Análise dos Resultados}
+\label{sec:analise-resultados}
+
+Esta seção apresenta a análise crítica dos resultados experimentais, incluindo validação estatística, interpretação de trade-offs arquiteturais e recomendações práticas baseadas em contextos de aplicação reais. A análise segue três eixos: (i) significância estatística das diferenças observadas; (ii) custo-benefício arquitetural em diferentes cenários; e (iii) diretrizes de decisão para adoção de microfrontends.
+
+% -------------------------------------------------------------------------
+\subsection{Análise Estatística de Significância}
+\label{subsec:analise-estatistica}
+
+Para determinar se as diferenças observadas entre implementações são estatisticamente significativas ou resultado de variabilidade amostral, aplicaram-se testes não-paramétricos adequados à natureza assimétrica das distribuições (confirmada por Shapiro-Wilk, $p < 0.05$).
+
+% .........................................................................
+\subsubsection{Teste de Kruskal-Wallis: Comparação entre Múltiplas Stacks}
+\label{subsubsec:kruskal-wallis}
+
+O teste de Kruskal-Wallis foi aplicado à métrica DOMContentLoaded para avaliar se há diferença significativa entre as quatro implementações (Angular MFE, React MFE, Vue MFE, Vue Monolith). Este teste não-paramétrico compara as medianas de grupos independentes sem assumir distribuição normal.
+
+\textbf{Hipóteses:}
+\begin{itemize}
+  \item $H_0$ (nula): As medianas de DCL são iguais entre todas as implementações
+  \item $H_1$ (alternativa): Ao menos uma mediana difere significativamente das demais
+\end{itemize}
+
+\textbf{Resultado:} O teste rejeitou $H_0$ para todas as métricas de tempo entre os três grupos de microfrontends (Angular, React e Vue~MFE): $H_{\text{DCL}} = 325{,}997$ ($p = 1{,}62 \times 10^{-71}$), $H_{\text{Load}} = 384{,}014$ ($p = 4{,}10 \times 10^{-84}$) e $H_{\text{TTFB}} = 177{,}428$ ($p = 2{,}96 \times 10^{-39}$), todos com $p < 0{,}001$. As diferenças de performance entre stacks não são artefatos amostrais --- a natureza exata dessas diferenças (framework vs.\ configuração de bundle) é discutida na Seção~\ref{subsubsec:caracteristicas-rede-bundle}.
+
+% .........................................................................
+\subsubsection{Teste de Mann-Whitney U: Comparação Pareada (Vue MFE vs Monolith)}
+\label{subsubsec:mann-whitney}
+
+Para a Fase 2 (comparação Vue MFE vs Monolith), aplicou-se o teste de Mann-Whitney U, que compara duas amostras independentes sem assumir normalidade.
+
+\textbf{Resultado:} O teste confirmou diferença significativa entre Vue~MFE e Vue~Monolith para todas as métricas ($p < 0{,}001$), com tamanhos de efeito distintos por métrica (Tabela~\ref{tab:mannwhitney-fase2}):
+\begin{itemize}
+  \item \textbf{Load Complete:} $U = 2{.}809{.}263$, $p = 9{,}90 \times 10^{-153}$, $r = 0{,}422$ (\textbf{efeito médio}) --- maior impacto arquitetural real;
+  \item \textbf{DCL:} $U = 2{.}514{.}180$, $p = 1{,}38 \times 10^{-71}$, $r = 0{,}287$ (efeito pequeno) --- percentual expressivo ($+$41\%), mas com sobreposição considerável das distribuições;
+  \item \textbf{TTFB:} $p = 1{,}39 \times 10^{-6}$, $r = 0{,}077$ (\textbf{efeito negligível}) --- significativo apenas pelo $n$ elevado; $\Delta = 2{,}5$~ms sem relevância prática.
+\end{itemize}
+
+\textbf{Magnitude do Efeito:} O effect size adotado é $r = |Z|/\sqrt{n_1 + n_2}$, onde $Z$ é o z-score da aproximação normal de $U$ \citep{Fritz2012}: $r < 0{,}10$ negligível; $0{,}10$--$0{,}29$ pequeno; $0{,}30$--$0{,}49$ médio; $\geq 0{,}50$ grande. A distinção entre significância estatística ($p$-value) e relevância prática ($r$) é crítica aqui: o TTFB demonstra que $p < 0{,}001$ não implica impacto real quando o effect size é negligível e a diferença absoluta é de 2,5~ms.
+
+% -------------------------------------------------------------------------
+\subsection{Interpretação dos Trade-offs Arquiteturais}
+\label{subsec:interpretacao-tradeoffs}
+
+Os resultados quantitativos revelam trade-offs multidimensionais que não podem ser resumidos em "melhor" ou "pior" de forma absoluta. A escolha arquitetural deve balancear performance de runtime, modularidade, escalabilidade de equipes e custo operacional.
+
+% .........................................................................
+\subsubsection{Trade-off 1: Performance vs Modularidade}
+\label{subsubsec:tradeoff-performance-modularidade}
+
+\textbf{Observação:} Microfrontends impõem overhead mensurável no carregamento, com magnitudes distintas por métrica: Load Complete $+$66,1\% ($r = 0{,}422$, efeito médio), DOMContentLoaded $+$41,0\% ($r = 0{,}287$, efeito pequeno) e TTFB $+$18,5\% ($r = 0{,}077$, efeito negligível). O Load Complete é o indicador de maior relevância prática, pois reflete o custo total do processo de composição modular percebido pelo usuário; o TTFB, apesar de estatisticamente significativo, representa $\Delta = 2{,}5$~ms sem impacto perceptível.
+
+\textbf{Análise Crítica:}
+\begin{itemize}
+  \item \textbf{Custo absoluto vs relativo:} +380 ms é perceptível ao usuário (limite de 100-300 ms para "instantâneo"), mas deve ser contextualizado:
+  \begin{itemize}
+    \item Para aplicações de uso frequente (e.g., dashboards corporativos), o custo é amortizado após o primeiro carregamento via cache HTTP;
+    \item Para landing pages de conversão, cada 100 ms pode impactar taxas de rejeição (~7\% por segundo adicional, segundo estudos do Google);
+  \end{itemize}
+  
+  \item \textbf{Benefícios compensatórios:}
+  \begin{itemize}
+    \item Deploy independente: Hotfixes podem ser implantados em um único módulo (~6 KB) sem revalidar cache de toda a aplicação (~987 KB no caso Angular);
+    \item Lazy loading granular: Módulos não utilizados em sessões específicas nunca são baixados (e.g., se o usuário não acessar "reports", -2 KB);
+    \item Paralelização de desenvolvimento: Equipes autônomas reduzem tempo de mercado (time-to-market), compensando custo de performance com velocidade de entrega de features.
+  \end{itemize}
+\end{itemize}
+
+\textbf{Recomendação:} O overhead de 41\% é justificável quando:
+\begin{enumerate}
+  \item A aplicação é acessada repetidamente (cache amortiza custo inicial);
+  \item Equipes precisam de autonomia técnica (evita bloqueios por dependências compartilhadas);
+  \item Ciclos de release frequentes são críticos (deploy independente reduz riscos).
+\end{enumerate}
+
+% .........................................................................
+\subsubsection{Trade-off 2: Consistência vs Variabilidade}
+\label{subsubsec:tradeoff-consistencia-variabilidade}
+
+\textbf{Observação:} Angular apresentou menor coeficiente de variação (CV = 49,8\%) comparado a Vue MFE (72,8\%) e Monolith (84,4\%), apesar de performance absoluta inferior.
+
+\textbf{Análise Crítica:}
+\begin{itemize}
+  \item \textbf{Causas técnicas:}
+  \begin{itemize}
+      \item A implementação Angular utilizou bundles AOT consolidados sem decomposição granular por rota, resultando em carga determinística (bundle único de $\sim$988~KB, 6 requisições fixas); essa \textbf{escolha de configuração} --- confirmada por $r = 0{,}756$ (efeito grande) para diferenças de bundle size vs.\ React/Vue --- contribui para a previsibilidade observada, independentemente das características intrínsecas do framework Angular;
+  
+  \item \textbf{Implicações práticas:}
+  \begin{itemize}
+    \item Debugging: Maior consistência facilita reprodução de bugs relacionados a performance;
+    \item SLAs: Aplicações críticas (e.g., sistemas financeiros) podem priorizar previsibilidade sobre velocidade média;
+    \item Experiência do usuário: Alta variabilidade ($\sigma = 1.300$ ms) significa que 32\% dos usuários experimentam performance significativamente pior que a mediana.
+  \end{itemize}
+\end{itemize}
+
+\textbf{Recomendação:} Se previsibilidade é requisito (e.g., sistemas de missão crítica), considerar:
+\begin{enumerate}
+  \item AOT compilation (disponível em Angular e React com SSR);
+  \item Pre-loading estratégico de módulos críticos durante idle time;
+  \item Service Workers para cache determinístico no cliente.
+\end{enumerate}
+
+% .........................................................................
+\subsubsection{Trade-off 3: Bundle Size vs Número de Requisições}
+\label{subsubsec:tradeoff-bundle-requisicoes}
+
+\textbf{Observação:} Angular carrega 987 KB em 6 requisições, enquanto Vue/React carregam ~6 KB em ~50-60 requisições.
+
+\textbf{Análise Crítica:}
+\begin{itemize}
+  \item \textbf{Contexto de rede:}
+  \begin{itemize}
+    \item HTTP/2 ou HTTP/3: Multiplexing elimina overhead de múltiplas requisições, favorecendo Vue/React;
+    \item Redes de alta latência (3G, satélite): Round-trips custosos favorecem bundles consolidados (Angular);
+    \item CDN edge caching: Bundles pequenos permitem cache mais eficiente por região geográfica.
+  \end{itemize}
+  
+  \item \textbf{Trade-off de payload:}
+  \begin{itemize}
+    \item 987 KB vs 6 KB representa ~164x de diferença;
+    \item Para usuários em planos de dados limitados (comum em mercados emergentes), isso é crítico;
+    \item Para redes corporativas (WiFi, Ethernet), diferença é imperceptível.
+  \end{itemize}
+\end{itemize}
+
+\textbf{Recomendação:} Escolha estratégia com base no perfil de usuários:
+\begin{enumerate}
+  \item \textbf{Usuários móveis (3G/4G):} Priorizar bundles pequenos + code splitting agressivo (Vue/React);
+  \item \textbf{Intranet corporativa:} Bundles consolidados aceitáveis se reduzirem latência de inicialização (Angular);
+  \item \textbf{Global + CDN:} Bundles pequenos maximizam eficiência de cache edge.
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+\subsection{Diretrizes de Decisão para Adoção de Microfrontends}
+\label{subsec:diretrizes-decisao}
+
+Com base na análise quantitativa e nos trade-offs identificados, propõem-se diretrizes para auxiliar decisões de adoção de microfrontends em contextos reais.
+
+% .........................................................................
+\subsubsection{Matriz de Decisão: Quando Adotar Microfrontends}
+\label{subsubsec:matriz-decisao}
+
+A Tabela~\ref{tab:matriz-decisao-mfe} sintetiza cenários onde os benefícios de microfrontends superam os custos de performance observados.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Matriz de Decisão para Adoção de Microfrontends}
+  \label{tab:matriz-decisao-mfe}
+  \scriptsize
+  \begin{tabular}{@{}p{0.22\textwidth}p{0.35\textwidth}p{0.35\textwidth}@{}}
+    \toprule
+    \textbf{Critério} & \textbf{Favorece Microfrontend} & \textbf{Favorece Monólito} \\
+    \midrule
+    \textbf{Tamanho da equipe} & > 10 desenvolvedores, múltiplos times & < 5 desenvolvedores, time único \\
+    \addlinespace[2pt]
+    \textbf{Ciclo de release} & Deploys frequentes ($>$ 1x/semana por módulo) & Releases coordenados ($<$ 1x/mês) \\
+    \addlinespace[2pt]
+    \textbf{Complexidade de domínio} & Múltiplos domínios de negócio (accounts, billing, etc.) & Domínio único ou altamente coeso \\
+    \addlinespace[2pt]
+    \textbf{Perfil de acesso} & Aplicação corporativa, uso repetido, cache efetivo & Landing page, primeiro acesso crítico \\
+    \addlinespace[2pt]
+    \textbf{Stack heterogênea} & Times com expertise diversa (Angular + React + Vue) & Stack única definida \\
+    \addlinespace[2pt]
+    \textbf{SLA de performance} & Latência absoluta não é KPI primário & Sub-segundo é requisito de negócio \\
+    \addlinespace[2pt]
+    \textbf{Budget de rede} & Usuários em WiFi/Ethernet, CDN disponível & Usuários em 3G/plano limitado \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}
+    \small
+    \item Nota: A decisão deve considerar múltiplos critérios simultaneamente, priorizando aqueles críticos ao contexto específico.
+  \end{tablenotes}
+\end{table}
+
+% .........................................................................
+\subsubsection{Stack Selection: Vue vs React vs Angular para Microfrontends}
+\label{subsubsec:stack-selection}
+
+\textbf{Recomendações baseadas nos dados experimentais:}
+
+\begin{enumerate}
+  \item \textbf{Vue.js:}
+  \begin{itemize}
+    \item Menor DCL mediano (1.308 ms) e bundle compacto (6,74 KB); menor curva de aprendizado;
+    \item Ideal para: MVPs, startups, equipes pequenas/médias, necessidade de ramp-up rápido;
+    \item Ponto de atenção: Load Complete 24,4\% inferior ao React ($p = 5{,}48 \times 10^{-51}$, $r = 0{,}248$, efeito pequeno), reflexo da maior granularidade de módulos (61 vs.\ 49 requisições);
+    \item Limitação: Ecossistema corporativo menos maduro que Angular.
+  \end{itemize}
+  
+  \item \textbf{React:}
+  \begin{itemize}
+    \item DCL estatisticamente equivalente ao Vue ($p = 0{,}722$, $r = 0{,}006$ --- efeito negligível); Load Complete 24,4\% mais rápido que Vue ($r = 0{,}248$, efeito pequeno);
+    \item Ideal para: Empresas com expertise React estabelecida, ecossistema de bibliotecas crítico (e.g., React Native para mobile);
+    \item Vantagem competitiva: Maior pool de talentos no mercado e melhor desempenho no Load Complete entre as stacks MFE avaliadas.
+  \end{itemize}
+  
+  \item \textbf{Angular:}
+  \begin{itemize}
+    \item DCL 74,7\% superior a Vue ($r = 0{,}344$, efeito médio); \textbf{parcialmente atribuído à configuração de bundle} (AOT consolidado sem lazy loading granular) --- não exclusivamente ao framework;
+    \item CV = 49,8\% (maior previsibilidade entre todas as implementações);
+    \item Ideal para: Aplicações enterprise com requisitos rígidos de governança, TypeScript estrito, arquitetura opinativa necessária;
+    \item Mitigação principal: adotar \texttt{loadChildren} com lazy routes e Module Federation com \texttt{exposes} granular para equiparar estratégia de bundle a Vue/React antes de conclusões definitivas sobre overhead do framework.
+  \end{itemize}
+\end{enumerate}
+
+% .........................................................................
+\subsubsection{Estratégias de Mitigação do Overhead de Microfrontends}
+\label{subsubsec:estrategias-mitigacao}
+
+Para cenários onde microfrontends são necessários mas o overhead de +41\% é inaceitável, as seguintes estratégias podem reduzir o impacto:
+
+\begin{enumerate}
+  \item \textbf{Server-Side Rendering (SSR) com Hydration:}
+  \begin{itemize}
+    \item Renderizar o Application Shell no servidor reduz TTFB e FCP;
+    \item Módulos podem ser hydrated progressivamente (streaming SSR no React 18+);
+    \item Custo: Complexidade de infraestrutura (Node.js no backend, cache edge).
+  \end{itemize}
+  
+  \item \textbf{Module Preloading Estratégico:}
+  \begin{itemize}
+    \item Identificar módulos críticos via analytics (e.g., 80\% dos usuários acessam "accounts");
+    \item Preload durante idle time após carregamento inicial (Idle Until Urgent pattern);
+    \item Benefício: Navegações subsequentes se tornam instantâneas ($<$ 50 ms).
+  \end{itemize}
+  
+  \item \textbf{Otimização de Bundle Sharing:}
+  \begin{itemize}
+    \item Module Federation permite shared dependencies (React/Vue compartilhado);
+    \item Reduz duplicação observada (+21\% no bundle total);
+    \item Atenção: Versões incompatíveis podem quebrar módulos (governança de dependências essencial).
+  \end{itemize}
+  
+  \item \textbf{Edge Caching Granular:}
+  \begin{itemize}
+    \item CDN com cache por módulo permite invalidação seletiva;
+    \item Deploy de hotfix em "transactions" não invalida cache de "accounts" e "reports";
+    \item Resultado: Usuários reais experimentam overhead apenas no primeiro acesso pós-deploy.
+  \end{itemize}
+  
+  \item \textbf{Progressive Web App (PWA) com Service Worker:}
+  \begin{itemize}
+    \item Cache local dos módulos elimina requisições de rede após primeiro acesso;
+    \item Background sync permite updates de módulos sem bloquear usuário;
+    \item Impacto: Overhead de +41\% se torna irrelevante após primeira sessão.
+  \end{itemize}
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+\subsection{Limitações do Estudo e Trabalhos Futuros}
+\label{subsec:limitacoes-trabalhos-futuros}
+
+\textbf{Limitações identificadas:}
+
+\begin{enumerate}
+  \item \textbf{Backend mockado:} Embora garanta consistência experimental, não captura latência real de rede e variabilidade de serviços backend em produção;
+  
+  \item \textbf{Ambiente controlado:} Testes executados em ambiente local (sem CDN, sem SSL/TLS, sem proxies corporativos) podem subestimar latência real;
+  
+  \item \textbf{Ausência de Web Vitals completos:} Métricas FCP, LCP, TTI e CLS não foram coletadas devido a limitações de instrumentação, impedindo análise de experiência percebida pelo usuário;
+  
+  \item \textbf{Tamanho de equipe simulado:} Benefícios de deploy independente e paralelização não foram quantificados (requerem estudo longitudinal com equipes reais);
+  
+  \item \textbf{Cenários de uso limitados:} Fluxo E2E fixo (login → criar conta → transações) não cobre navegações atípicas ou edge cases (e.g., deep linking, refresh em módulo específico);
+
+  \item \textbf{Inequivalência de configuração Angular:} A implementação Angular utilizou bundles AOT consolidados sem lazy loading granular, estratégia estruturalmente distinta das demais stacks ($r = 0{,}756$, efeito grande, para diferenças de bundle size vs.\ React/Vue). As métricas de bundle size e número de requisições não são diretamente comparáveis entre Angular e Vue/React; apenas métricas de tempo (DCL, Load Complete, TTFB) permanecem válidas para comparação arquitetural entre os três frameworks.
+\end{enumerate}
+
+\textbf{Trabalhos futuros:}
+
+\begin{enumerate}
+  \item \textbf{Experimento em produção:} Replicar estudo com Real User Monitoring (RUM) em aplicação real, capturando variabilidade geográfica, dispositivos heterogêneos e condições de rede reais;
+  
+  \item \textbf{Análise de custos operacionais:} Quantificar TCO (Total Cost of Ownership) considerando infraestrutura (CI/CD, monitoramento), tempo de desenvolvimento e manutenção;
+  
+  \item \textbf{Estudo longitudinal de equipes:} Medir produtividade (features entregues por sprint), qualidade (bugs pós-release) e satisfação de desenvolvedores em contextos monolítico vs microfrontend;
+  
+  \item \textbf{Benchmarks de stacks adicionais:} Incluir Svelte, Solid.js, Qwik (frameworks de próxima geração com foco em performance);
+  
+  \item \textbf{Análise de acessibilidade:} Avaliar se composição modular impacta WCAG compliance, navegação por teclado e leitores de tela;
+  
+  \item \textbf{Segurança:} Quantificar superfície de ataque aumentada por múltiplos pontos de entrada e dependências externas (supply chain risk).
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+\subsection{Síntese da Análise}
+\label{subsec:sintese-analise}
+
+A análise dos resultados experimentais permite concluir que:
+
+\begin{enumerate}
+  \item \textbf{Diferenças são estatisticamente significativas mas com efeitos graduados:} Kruskal-Wallis e Mann-Whitney rejeitaram $H_0$ para todas as métricas ($p < 0{,}001$); os effect sizes variam de negligível (TTFB, $r = 0{,}077$) a médio (Load Complete MFE vs.\ Monolith, $r = 0{,}422$), o que impede interpretar percentuais de forma isolada;
+  
+  \item \textbf{Não há ``vencedor absoluto'':} A escolha ótima depende de trade-offs contextuais (tamanho de equipe, ciclo de release, perfil de usuários, SLAs de performance);
+  
+  \item \textbf{Microfrontends têm custo mensurável e graduado:} O overhead mais relevante está no Load Complete ($+$66,1\%, $r = 0{,}422$, efeito médio); o DCL apresenta efeito pequeno ($r = 0{,}287$) apesar do $\Delta = 41\%$; o TTFB é estatisticamente significativo mas praticamente negligível ($r = 0{,}077$, $\Delta = 2{,}5$~ms);
+  
+  \item \textbf{Mitigação é possível:} SSR, preloading, PWA e edge caching podem reduzir overhead para níveis aceitáveis ($<$ 10\%) em ambientes de produção otimizados;
+  
+  \item \textbf{Stack matters, com nuances:} Vue e React são equivalentes no DCL ($p = 0{,}722$, $r = 0{,}006$); React supera Vue no Load Complete ($r = 0{,}248$, efeito pequeno); diferenças de Angular requerem revisão de configuração de bundle antes de conclusões definitivas sobre o framework.
+\end{enumerate}
+
+As diretrizes propostas fornecem framework de decisão estruturado, mas a escolha final deve ser validada via proof-of-concept (PoC) no contexto específico de cada organização.
+

@@ -1,0 +1,113 @@
+# ============================================================
+# .NET / C#
+# ============================================================
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+[Pp]ublish/
+[Rr]elease/
+[Dd]ebug/
+*.nupkg
+*.snupkg
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ============================================================
+# Node.js / npm
+# ============================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+.yarn-integrity
+.pnp.*
+
+# ============================================================
+# Frontend builds (Vite, Angular, React, Vue)
+# ============================================================
+dist/
+build/
+.angular/
+.next/
+out/
+.nuxt/
+.output/
+
+# ============================================================
+# Cypress
+# ============================================================
+experiment/cypress/screenshots/
+experiment/cypress/videos/
+experiment/cypress/downloads/
+
+# ============================================================
+# Variáveis de ambiente / segredos
+# ============================================================
+.env
+.env.local
+.env.*.local
+*.env
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# ============================================================
+# Logs
+# ============================================================
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
+
+# ============================================================
+# Sistema Operacional
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ============================================================
+# IDEs e editores
+# ============================================================
+.idea/
+*.swp
+*.swo
+*~
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# ============================================================
+# TypeScript
+# ============================================================
+*.tsbuildinfo
+*.js.map
+
+# ============================================================
+# Temporários / cache
+# ============================================================
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+*.tmp
+*.temp
+tmp/
+temp/

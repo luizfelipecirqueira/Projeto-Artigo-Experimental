@@ -1,0 +1,18 @@
+{
+  "name": "metrics-collector",
+  "version": "1.0.0",
+  "description": "Metrics Collector Service for Experiment",
+  "type": "module",
+  "main": "metrics-collector.mjs",
+  "scripts": {
+    "start": "node metrics-collector.mjs",
+    "dev": "node --watch metrics-collector.mjs"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

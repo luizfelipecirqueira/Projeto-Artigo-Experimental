@@ -1,0 +1,26 @@
+{
+  "frontend": "mfe-angular-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 3520.7000000029802,
+        "loadComplete": 3566.900000002235,
+        "domInteractive": 911,
+        "ttfb": 101
+      },
+      "resources": {
+        "count": 6,
+        "totalSize": 1011350
+      },
+      "timestamp": 1768363007634
+    },
+    "webVitals": {
+      "ttfb": 862.3000000007451
+    },
+    "framework": "angular",
+    "architecture": "microfrontend",
+    "test": "shell-load",
+    "url": "http://localhost:7000"
+  },
+  "timestamp": 1768363012657
+}

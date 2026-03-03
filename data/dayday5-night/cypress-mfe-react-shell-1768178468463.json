@@ -1,0 +1,30 @@
+{
+  "frontend": "mfe-react-shell",
+  "metrics": {
+    "performance": {
+      "navigation": {
+        "domContentLoaded": 1763.3999999761581,
+        "loadComplete": 1764.3999999761581,
+        "domInteractive": 384.1999999284744,
+        "ttfb": 14.600000023841858
+      },
+      "resources": {
+        "count": 20,
+        "totalSize": 3000
+      },
+      "timestamp": 1768178468098
+    },
+    "webVitals": {
+      "ttfb": 14.600000023841858
+    },
+    "framework": "react",
+    "architecture": "microfrontend",
+    "test": "mfe-event-communication-latency",
+    "eventLatencies": [],
+    "avgLatency": 0,
+    "eventsDispatched": 0,
+    "totalEvents": 3,
+    "description": "DOM event propagation between MFE modules"
+  },
+  "timestamp": 1768178468110
+}
